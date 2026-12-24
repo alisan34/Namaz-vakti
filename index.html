@@ -118,4 +118,5 @@ document.getElementById('zikirCount').innerText=count;
 function incrementZikir(){count++;localStorage.setItem('zikirCount',count);document.getElementById('zikirCount').innerText=count;if(navigator.vibrate){if(target>0&&count%target===0){navigator.vibrate([100,50,100])}else{navigator.vibrate(25)}}}
 function setTarget(nt,b){target=nt;document.querySelectorAll('.zikir-controls .zikir-btn-small').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById('zikirTargetText').innerText=target===0?"Hedef: Sınırsız":Hedef: ${target}}
 function resetZikir(){count=0;localStorage.setItem('zikirCount',0);document.getElementById('zikirCount').innerText=0}
-fetchTimes();
+fetchTimes();const r=await fetch("https://aladhan.com"+lat+"&longitude="+lon+"&method=13")
+
