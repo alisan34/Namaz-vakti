@@ -157,5 +157,77 @@
     function switchTab(tabName, btn) {
         document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
         document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+function calculateQiblaAngle(lat, lon) {
+const kaabaLat = 21.4225 * Math.PI / 180;
+const kaabaLon = 39.8262 * Math.PI / 180;
+const userLat = lat * Math.PI / 180;
+const userLon = lon * Math.PI / 180;
+const y = Math.sin(kaabaLon - userLon);
+const x = Math.cos(userLat) * Math.tan(kaabaLat) - Math.sin(userLat) * Math.cos(kaabaLon - userLon);
+let qibla = Math.atan2(y, x) * 180 / Math.PI;
+qiblaAngle = (qibla + 360) % 360;
+document.getElementById('qiblaDegreeText').innerText = Kıble Açısı: ${Math.round(qiblaAngle)}°;
+document.getElementById('qiblaPointer').style.transform = translate(-50%, -100%) rotate(${qiblaAngle}deg);
+}
+function initCompass() {
+if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+DeviceOrientationEvent.requestPermission()
+.then(response => {
+if (response === 'granted') {
+window.addEventListener('deviceorientation', handleOrientation);
+document.getElementById('startCompassBtn').style.display = 'none';
+}
+}).catch(console.error);
+} else {
+window.addEventListener('deviceorientationabsolute', handleOrientation, true);
+window.addEventListener('deviceorientation', handleOrientation, true);
+document.getElementById('startCompassBtn').style.display = 'none';
+}
+}
+function handleOrientation(event) {
+let compass = event.webkitCompassHeading || Math.abs(event.alpha - 360);
+if (compass !== null && compass !== undefined) {
+document.getElementById('compassDial').style.transform = rotate(${-compass}deg);
+const diff = Math.abs(((compass - qiblaAngle + 540) % 360) - 180);
+const circle = document.getElementById('compassCircle');
+const status = document.getElementById('qiblaStatus');
+if (diff < 5) {
+circle.classList.add('aligned');
+status.innerText = "✅ Kıble Yönü Bulundu!";
+status.style.color = "#10b981";
+} else {
+circle.classList.remove('aligned');
+status.innerText = "Ok işaretini yukarı getirin";
+status.style.color = "#9ca3af";
+}
+}
+}
+// --- ZİKİRMATİK ---
+let count = parseInt(localStorage.getItem('zikirCount')) || 0;
+let target = 33;
+document.getElementById('zikirCount').innerText = count;
+function incrementZikir() {
+count++;
+localStorage.setItem('zikirCount', count);
+document.getElementById('zikirCount').innerText = count;
+if (navigator.vibrate) {
+if (target > 0 && count % target === 0) {
+navigator.vibrate([100, 50, 100]); // Hedefte çift titreşim
+} else {
+navigator.vibrate(25); // Normal dokunuş titreşimi
+}
+}
+}
+function setTarget(newTarget, btn) {
+target = newTarget;
+document.querySelectorAll('.zikir-controls .zikir-btn-small').forEach(b => b.classList.remove('active'));
 btn.classList.add('active');
 document.getElementById('zikirTargetText').innerText = target === 0 ? "Hedef: Sınırsız" : Hedef: ${target};
+}
+function resetZikir() {
+count = 0;
+localStorage.setItem('zikirCount', 0);
+document.getElementById('zikirCount').innerText = 0;
+}
+// Başlangıçta vakitleri çek
+fetchTimes();
