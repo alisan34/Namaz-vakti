@@ -104,7 +104,7 @@ function rst(){cnt=0;localStorage.setItem('zc',0);document.getElementById('zc').
 function rst(){cnt=0;localStorage.setItem('zc',0);document.getElementById('zc').innerText=0}
 let almOn=false,lastTrig="";
 function enAlm(){almOn=!almOn;const b=document.getElementById('alm-btn');if(almOn){if("Notification"in window)Notification.requestPermission();b.innerText="🔔 Ezan Bildirimi: AÇIK";b.style.background="rgba(16,185,129,.15)";playEzan(1)}else{b.innerText="🔔 Ezan Bildirimi: KAPALI";b.style.background="var(--card)"}}
-function playEzan(short){try{const ctx=new(window.AudioContext||window.webkitAudioContext)(),notes=short?[440,554]:[330,440,494,523,494,440,392,440];notes.forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0.2,ctx.currentTime+i*0.45);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+i*0.45+0.4);o.connect(g);g.connect(ctx.destination);o.start(ctx.currentTime+i*0.45);o.stop(ctx.currentTime+i*0.45+0.42)})}catch(e){}}
+function playEzan(){const a=new Audio("https://islamcan.com");a.play().catch(()=>alert("Sesi açın!"));}
 setInterval(()=>{if(!almOn||!pt.Fajr)return;const now=new Date(),hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');if(now.getSeconds()===0&&lastTrig!==hm){const nm={Fajr:'İmsak',Dhuhr:'Öğle',Asr:'İkindi',Maghrib:'Akşam',Isha:'Yatsı'};for(let k in nm){if(pt[k].startsWith(hm)){lastTrig=hm;playEzan();if("Notification"in window&&Notification.permission==="granted")new Notification("Namaz Vakti",{body:nm[k]+" vakti girdi!"})}}}},1000);
 </script>
 </body>
