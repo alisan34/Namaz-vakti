@@ -6,34 +6,27 @@
 <title>Namaz Vakti</title>
 <style>
 :root{--bg:#0a0f0d;--card:#141c18;--green:#10b981;--dgreen:#063722;--txt:#f3f4f6;--mut:#9ca3af;--brd:#1f2d26}
-*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
-body{background:var(--bg);color:var(--txt);padding-bottom:70px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
+body{background:var(--bg);color:var(--txt);padding-bottom:75px}
 header{display:flex;justify-content:space-between;align-items:center;padding:15px 20px}
-select{background:var(--card);color:var(--txt);border:1px solid var(--brd);padding:8px 12px;border-radius:20px}
-.tab{display:none;padding:0 16px}.tab.active{display:block}
-.cd-card{background:linear-gradient(180deg,var(--dgreen),#042215);border-radius:20px;padding:25px;text-align:center;margin-bottom:16px;border:1px solid #0d4a30}
-.cd-time{font-size:3rem;font-weight:700;margin:8px 0}
-.t-card{background:var(--card);border-radius:20px;padding:12px;border:1px solid var(--brd)}
-.row{display:flex;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--brd)}
-.row:last-child{border:none}.row.act{background:rgba(16,185,129,.15);border:1px solid var(--green);border-radius:12px;color:var(--green);font-weight:700}
-.center{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:20px}
-.comp{position:relative;width:240px;height:240px;border-radius:50%;border:4px solid var(--brd);background:var(--card);margin:20px 0}
-.comp.ok{border-color:var(--green)}
-.dial{width:100%;height:100%;position:relative}
-.ptr{position:absolute;top:50%;left:50%;width:6px;height:100px;background:var(--green);transform-origin:bottom center}
-.btn{background:var(--green);color:#000;border:none;padding:10px 20px;border-radius:20px;font-weight:700;margin-top:10px}
-.z-btn{background:var(--card);color:var(--txt);border:1px solid var(--brd);padding:8px 14px;border-radius:12px;margin:0 4px}
-.z-btn.act{border-color:var(--green);color:var(--green)}
-.z-circ{background:var(--card);border:2px solid var(--brd);width:200px;height:200px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:20px 0}
+select{background:var(--card);color:var(--txt);border:1px solid var(--brd);padding:8px 14px;border-radius:20px;font-size:.9rem;outline:none}
+.cd-card{background:linear-gradient(180deg,var(--dgreen),#042215);border-radius:20px;padding:28px 20px;text-align:center;margin:0 16px 16px;border:1px solid #0d4a30}
+.cd-title{font-size:.85rem;color:#a7f3d0;letter-spacing:1px}
+.cd-time{font-size:3.2rem;font-weight:700;margin:8px 0;font-variant-numeric:tabular-nums}
+.cd-sub{font-size:.85rem;color:#6ee7b7}
+.t-card{background:var(--card);border-radius:20px;padding:12px;margin:0 16px;border:1px solid var(--brd)}
+.row{display:flex;justify-content:space-between;padding:15px 16px;border-bottom:1px solid var(--brd);font-size:1.1rem}
+.row:last-child{border:none}
+.row.act{background:rgba(16,185,129,.15);border:1px solid var(--green);border-radius:12px;color:var(--green);font-weight:700}
 .ad{margin:16px;padding:14px;border:1px dashed var(--brd);border-radius:12px;text-align:center;color:var(--mut);font-size:.85rem}
 nav{position:fixed;bottom:0;width:100%;background:#0d1310;border-top:1px solid var(--brd);display:flex;justify-content:space-around;padding:10px 0}
-.nav{background:none;border:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;font-size:.8rem}
+.nav{background:none;border:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.8rem}
 .nav.act{color:var(--green);font-weight:700}
 </style>
 </head>
 <body>
 <header>
-<div><b>🕌 Namaz Vakti</b></div>
+<div style="font-size:1.2rem;font-weight:700">🕌 Namaz Vakti</div>
 <select id="city" onchange="load()">
 <option data-lat="41.4058" data-lon="27.3592">Kırklareli / Lüleburgaz</option>
 <option data-lat="41.0082" data-lon="28.9784">İstanbul</option>
@@ -41,8 +34,11 @@ nav{position:fixed;bottom:0;width:100%;background:#0d1310;border-top:1px solid v
 <option data-lat="38.4237" data-lon="27.1428">İzmir</option>
 </select>
 </header>
-<div id="t-v" class="tab active">
-<div class="cd-card"><div id="nxt" style="font-size:.85rem;color:#a7f3d0">YÜKLENİYOR</div><div class="cd-time" id="cd">--:--:--</div><div style="font-size:.8rem;color:#6ee7b7">Diyanet Takvimi</div></div>
+<div class="cd-card">
+<div class="cd-title" id="nxt">VAKİT HESAPLANIYOR</div>
+<div class="cd-time" id="cd">--:--:--</div>
+<div class="cd-sub">Diyanet Takvimi</div>
+</div>
 <div class="t-card">
 <div class="row" id="r-Fajr"><span>İmsak</span><span id="v-Fajr">--:--</span></div>
 <div class="row" id="r-Sunrise"><span>Güneş</span><span id="v-Sunrise">--:--</span></div>
@@ -51,27 +47,37 @@ nav{position:fixed;bottom:0;width:100%;background:#0d1310;border-top:1px solid v
 <div class="row" id="r-Maghrib"><span>Akşam</span><span id="v-Maghrib">--:--</span></div>
 <div class="row" id="r-Isha"><span>Yatsı</span><span id="v-Isha">--:--</span></div>
 </div>
-</div>
-<div id="t-k" class="tab"><div class="center"><h3>Kıble Pusulası</h3><p id="qst" style="color:var(--mut);font-size:.9rem;margin-top:5px">Telefonu düz tutun</p><div class="comp" id="cc"><div class="dial" id="dl"><div style="position:absolute;top:8px;left:50%;transform:translateX(-50%);color:#ef4444">K</div><div class="ptr" id="pt"><div style="position:absolute;top:-20px;left:-7px">🕋</div></div></div></div><div id="qdeg">Açı: --°</div><button class="btn" id="scb" onclick="initC()">Pusulayı Başlat</button></div></div>
-<div id="t-z" class="tab"><div class="center"><div><button class="z-btn act" onclick="st(33,this)">33</button><button class="z-btn" onclick="st(99,this)">99</button><button class="z-btn" onclick="st(0,this)">∞</button></div><div class="z-circ" onclick="inc()"><div id="zc" style="font-size:3.5rem;font-weight:700;color:var(--green)">0</div><div id="zt" style="font-size:.85rem;color:var(--mut)">Hedef: 33</div></div><button class="z-btn" onclick="rst()" style="color:#ef4444">Sıfırla</button></div></div>
 <div class="ad">Reklam Alanı (AdMob Banner)</div>
 <nav>
-<button class="nav act" onclick="sw('v',this)">🕒<span>Vakitler</span></button>
-<button class="nav" onclick="sw('k',this)">🧭<span>Kıble</span></button>
-<button class="nav" onclick="sw('z',this)">📿<span>Zikirmatik</span></button>
+<button class="nav act">🕒<span>Vakitler</span></button>
+<button class="nav">🧭<span>Kıble</span></button>
+<button class="nav">📿<span>Zikirmatik</span></button>
 </nav>
 <script>
-let pt={},iv,qa=147,cnt=parseInt(localStorage.getItem('zc'))||0,trg=33;
-document.getElementById('zc').innerText=cnt;
-function sw(t,b){document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));document.querySelectorAll('.nav').forEach(e=>e.classList.remove('active'));document.getElementById('t-'+t).classList.add('active');b.classList.add('active')}
-async function load(){const s=document.getElementById('city'),o=s.options[s.selectedIndex],lat=o.dataset.lat,lon=o.dataset.lon;calcQ(+lat,+lon);try{const u=["https:/","https://aladhan.com","v1","timings"].join("/")+"?latitude="+lat+"&longitude="+lon+"&method=13";const r=await fetch(u),d=await r.json();pt=d.data.timings;['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'].forEach(k=>document.getElementById('v-'+k).innerText=pt[k]);startCd()}catch(e){document.getElementById('nxt').innerText="HATA"}}
-function startCd(){if(iv)clearInterval(iv);const nm={Fajr:'İMSAK',Sunrise:'GÜNEŞ',Dhuhr:'ÖĞLE',Asr:'İKİNDİ',Maghrib:'AKŞAM',Isha:'YATSI'},ks=Object.keys(nm);iv=setInterval(()=>{const now=new Date();let nk,nd;document.querySelectorAll('.row').forEach(r=>r.classList.remove('act'));for(let k of ks){const[h,m]=pt[k].split(':'),td=new Date();td.setHours(h,m,0,0);if(td>now){nk=k;nd=td;break}}if(!nk){nk='Fajr';const[h,m]=pt.Fajr.split(':');nd=new Date();nd.setDate(nd.getDate()+1);nd.setHours(h,m,0,0)}document.getElementById('r-'+nk).classList.add('act');document.getElementById('nxt').innerText=nm[nk]+" VAKTİNE KALAN";const df=nd-now,p=n=>String(Math.floor(n)).padStart(2,'0');document.getElementById('cd').innerText=`${p(df/36e5)}:${p((df%36e5)/6e4)}:${p((df%6e4)/1e3)}`},1000)}
-function calcQ(lat,lon){const kL=21.4225*Math.PI/180,kN=39.8262*Math.PI/180,uL=lat*Math.PI/180,uN=lon*Math.PI/180,y=Math.sin(kN-uN),x=Math.cos(uL)*Math.tan(kL)-Math.sin(uL)*Math.cos(kN-uN);qa=(Math.atan2(y,x)*180/Math.PI+360)%360;document.getElementById('qdeg').innerText="Kıble: "+Math.round(qa)+"°";document.getElementById('pt').style.transform=`translate(-50%,-100%) rotate(${qa}deg)`}
-function initC(){if(DeviceOrientationEvent.requestPermission){DeviceOrientationEvent.requestPermission().then(r=>{if(r=='granted')window.addEventListener('deviceorientation',ho)})}else{window.addEventListener('deviceorientationabsolute',ho,true);window.addEventListener('deviceorientation',ho,true)}document.getElementById('scb').style.display='none'}
-function ho(e){let c=e.webkitCompassHeading||Math.abs(e.alpha-360);if(c!=null){document.getElementById('dl').style.transform=`rotate(${-c}deg)`;const ok=Math.abs(((c-qa+540)%360)-180)<5;document.getElementById('cc').classList.toggle('ok',ok);document.getElementById('qst').innerText=ok?"✅ Kıble Bulundu!":"Ok işaretini yukarı getirin"}}
-function inc(){cnt++;localStorage.setItem('zc',cnt);document.getElementById('zc').innerText=cnt;if(navigator.vibrate)navigator.vibrate(trg>0&&cnt%trg==0?[100,50,100]:25)}
-function st(n,b){trg=n;document.querySelectorAll('.z-btn').forEach(x=>x.classList.remove('act'));b.classList.add('act');document.getElementById('zt').innerText=n?"Hedef: "+n:"Hedef: Sınırsız"}
-function rst(){cnt=0;localStorage.setItem('zc',0);document.getElementById('zc').innerText=0}
+let pt={},iv;
+async function load(){
+const s=document.getElementById('city'),o=s.options[s.selectedIndex],lat=o.dataset.lat,lon=o.dataset.lon;
+const host=String.fromCharCode(104,116,116,112,115,58,47,47,97,112,105,46,97,108,97,100,104,97,110,46,99,111,109,47,118,49,47,116,105,109,105,110,103,115);
+const r=await fetch(host+"?latitude="+lat+"&longitude="+lon+"&method=13");
+const d=await r.json();
+pt=d.data.timings;
+['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'].forEach(k=>document.getElementById('v-'+k).innerText=pt[k]);
+startCd();
+}
+function startCd(){
+if(iv)clearInterval(iv);
+const nm={Fajr:'İMSAK',Sunrise:'GÜNEŞ',Dhuhr:'ÖĞLE',Asr:'İKİNDİ',Maghrib:'AKŞAM',Isha:'YATSI'},ks=Object.keys(nm);
+iv=setInterval(()=>{
+const now=new Date();let nk,nd;
+document.querySelectorAll('.row').forEach(r=>r.classList.remove('act'));
+for(let k of ks){const[h,m]=pt[k].split(':'),td=new Date();td.setHours(h,m,0,0);if(td>now){nk=k;nd=td;break}}
+if(!nk){nk='Fajr';const[h,m]=pt.Fajr.split(':');nd=new Date();nd.setDate(nd.getDate()+1);nd.setHours(h,m,0,0)}
+document.getElementById('r-'+nk).classList.add('act');
+document.getElementById('nxt').innerText=nm[nk]+" VAKTİNE KALAN";
+const df=nd-now,p=n=>String(Math.floor(n)).padStart(2,'0');
+document.getElementById('cd').innerText=`${p(df/36e5)}:${p((df%36e5)/6e4)}:${p((df%6e4)/1e3)}`;
+},1000);
+}
 load();
 </script>
 </body>
