@@ -56,13 +56,16 @@ nav{position:fixed;bottom:0;width:100%;background:#0d1310;border-top:1px solid v
 <script>
 let pt={},iv;
 async function load(){
+try{
 const s=document.getElementById('city'),o=s.options[s.selectedIndex],lat=o.dataset.lat,lon=o.dataset.lon;
-const host=String.fromCharCode(104,116,116,112,115,58,47,47,97,112,105,46,97,108,97,100,104,97,110,46,99,111,109,47,118,49,47,116,105,109,105,110,103,115);
+const now=new Date(),dt=String(now.getDate()).padStart(2,'0')+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+now.getFullYear();
+const host=String.fromCharCode(104,116,116,112,115,58,47,47,97,112,105,46,97,108,97,100,104,97,110,46,99,111,109,47,118,49,47,116,105,109,105,110,103,115,47)+dt;
 const r=await fetch(host+"?latitude="+lat+"&longitude="+lon+"&method=13");
 const d=await r.json();
 pt=d.data.timings;
-['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'].forEach(k=>document.getElementById('v-'+k).innerText=pt[k]);
+['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'].forEach(k=>document.getElementById('v-'+k).innerText=pt[k].split(' ')[0]);
 startCd();
+}catch(e){document.getElementById('nxt').innerText="HATA: "+e.message;}
 }
 function startCd(){
 if(iv)clearInterval(iv);
@@ -70,8 +73,8 @@ const nm={Fajr:'İMSAK',Sunrise:'GÜNEŞ',Dhuhr:'ÖĞLE',Asr:'İKİNDİ',Maghrib
 iv=setInterval(()=>{
 const now=new Date();let nk,nd;
 document.querySelectorAll('.row').forEach(r=>r.classList.remove('act'));
-for(let k of ks){const[h,m]=pt[k].split(':'),td=new Date();td.setHours(h,m,0,0);if(td>now){nk=k;nd=td;break}}
-if(!nk){nk='Fajr';const[h,m]=pt.Fajr.split(':');nd=new Date();nd.setDate(nd.getDate()+1);nd.setHours(h,m,0,0)}
+for(let k of ks){const[h,m]=pt[k].split(' ')[0].split(':'),td=new Date();td.setHours(h,m,0,0);if(td>now){nk=k;nd=td;break}}
+if(!nk){nk='Fajr';const[h,m]=pt.Fajr.split(' ')[0].split(':');nd=new Date();nd.setDate(nd.getDate()+1);nd.setHours(h,m,0,0)}
 document.getElementById('r-'+nk).classList.add('act');
 document.getElementById('nxt').innerText=nm[nk]+" VAKTİNE KALAN";
 const df=nd-now,p=n=>String(Math.floor(n)).padStart(2,'0');
