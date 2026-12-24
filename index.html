@@ -159,11 +159,3 @@
         document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
 btn.classList.add('active');
 document.getElementById('zikirTargetText').innerText = target === 0 ? "Hedef: Sınırsız" : Hedef: ${target};
-}
-function resetZikir() {
-count = 0;
-localStorage.setItem('zikirCount', 0);
-document.getElementById('zikirCount').innerText = 0;
-}
-// Başlangıçta vakitleri çek
-fetchTimes();
