@@ -1,0 +1,238 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#064e3b" />
+  <title>Namaz Vakti & Kıble</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #f3f4f6; color: #1f2937; padding-bottom: 80px; }
+    .header { background: linear-gradient(135deg, #065f46, #047857); color: white; padding: 24px 20px 30px; border-bottom-left-radius: 28px; border-bottom-right-radius: 28px; box-shadow: 0 4px 15px rgba(6,95,70,0.2); }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .city-select { background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.3); padding: 8px 12px; border-radius: 12px; font-size: 14px; font-weight: 600; outline: none; }
+    .city-select option { color: #111; }
+    .countdown-box { text-align: center; margin-top: 8px; }
+    .next-label { font-size: 13px; opacity: 0.9; text-transform: uppercase; letter-spacing: 1px; }
+    .timer { font-size: 38px; font-weight: 800; margin: 4px 0; font-variant-numeric: tabular-nums; }
+    .date-text { font-size: 13px; opacity: 0.85; }
+    .container { padding: 16px; max-width: 480px; margin: 0 auto; }
+    .card { background: white; border-radius: 20px; padding: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); margin-bottom: 16px; }
+    .prayer-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 12px; border-bottom: 1px solid #f3f4f6; border-radius: 12px; }
+    .prayer-row:last-child { border-bottom: none; }
+    .prayer-row.active { background: #ecfdf5; color: #065f46; font-weight: 700; border: 1px solid #a7f3d0; }
+    .prayer-name { font-size: 16px; }
+    .prayer-time { font-size: 17px; font-weight: 700; }
+    /* Kıble */
+    .compass-wrap { display: flex; flex-direction: column; align-items: center; padding: 20px 0; }
+    .compass-circle { width: 220px; height: 220px; border-radius: 50%; border: 6px solid #047857; position: relative; display: flex; align-items: center; justify-content: center; background: #f0fdf4; box-shadow: inset 0 0 20px rgba(4,120,87,0.1); transition: transform 0.15s ease-out; }
+    .needle { width: 8px; height: 150px; position: relative; }
+    .needle-top { width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-bottom: 75px solid #dc2626; position: absolute; left: -6px; top: 0; }
+    .needle-bottom { width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 75px solid #9ca3af; position: absolute; left: -6px; bottom: 0; }
+    .kaaba-badge { position: absolute; top: -18px; background: #111827; color: #fbbf24; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; }
+    .btn { background: #047857; color: white; border: none; padding: 12px 20px; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 16px; width: 100%; }
+    /* Zikirmatik */
+    .zikir-box { text-align: center; padding: 20px 0; }
+    .zikir-count { font-size: 64px; font-weight: 800; color: #065f46; margin: 16px 0; }
+    .zikir-btn { width: 140px; height: 140px; border-radius: 50%; background: linear-gradient(135deg, #059669, #047857); color: white; font-size: 20px; font-weight: 700; border: 6px solid #d1fae5; box-shadow: 0 8px 20px rgba(4,120,87,0.3); cursor: pointer; }
+    .zikir-btn:active { transform: scale(0.95); }
+    .reset-btn { background: #ef4444; color: white; border: none; padding: 8px 16px; border-radius: 10px; font-size: 13px; margin-top: 20px; cursor: pointer; }
+    /* Alt Menü */
+    .nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid #e5e7eb; box-shadow: 0 -2px 10px rgba(0,0,0,0.03); }
+    .nav-item { background: none; border: none; color: #6b7280; font-size: 13px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+    .nav-item.active { color: #047857; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .ad-banner { background: #e5e7eb; color: #6b7280; text-align: center; padding: 12px; border-radius: 12px; font-size: 12px; margin-top: 10px; border: 1px dashed #9ca3af; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="top-bar">
+      <span style="font-weight: 700; font-size: 18px;">🕌 Namaz Vakti</span>
+      <select id="citySelect" class="city-select" onchange="changeCity()">
+        <option value="Kirklareli">Kırklareli / Lüleburgaz</option>
+        <option value="Istanbul">İstanbul</option>
+        <option value="Ankara">Ankara</option>
+        <option value="Izmir">İzmir</option>
+        <option value="Bursa">Bursa</option>
+        <option value="Antalya">Antalya</option>
+        <option value="Konya">Konya</option>
+        <option value="Adana">Adana</option>
+        <option value="Trabzon">Trabzon</option>
+        <option value="Edirne">Edirne</option>
+        <option value="Tekirdag">Tekirdağ</option>
+      </select>
+    </div>
+    <div class="countdown-box">
+      <div class="next-label" id="nextPrayerName">Sonraki Vakit Hesaplanıyor...</div>
+      <div class="timer" id="countdown">--:--:--</div>
+      <div class="date-text" id="todayDate">Yükleniyor...</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- TAB 1: VAKİTLER -->
+    <div id="tab-times" class="tab-content active">
+      <div class="card" id="prayerList">
+        <div style="text-align:center; padding:20px;">Vakitler yükleniyor...</div>
+      </div>
+      <div class="ad-banner">Reklam Alanı (AdMob Banner)</div>
+    </div>
+
+    <!-- TAB 2: KIBLE -->
+    <div id="tab-qibla" class="tab-content">
+      <div class="card compass-wrap">
+        <h3 style="margin-bottom:8px; color:#065f46;">Kıble Pusulası</h3>
+        <p style="font-size:13px; color:#6b7280; text-align:center; margin-bottom:20px;">Telefonunuzu yere paralel tutun. Kabe yönü: <strong id="qiblaAngleText">148°</strong></p>
+        <div class="compass-circle" id="compassDial">
+          <div class="kaaba-badge">🕋 KABE</div>
+          <div class="needle">
+            <div class="needle-top"></div>
+            <div class="needle-bottom"></div>
+          </div>
+        </div>
+        <button class="btn" onclick="startCompass()">Pusulayı Başlat / Kalibre Et</button>
+      </div>
+      <div class="ad-banner">Reklam Alanı (AdMob Banner)</div>
+    </div>
+
+    <!-- TAB 3: ZİKİRMATİK -->
+    <div id="tab-zikir" class="tab-content">
+      <div class="card zikir-box">
+        <h3 style="color:#065f46;">Dijital Zikirmatik</h3>
+        <div class="zikir-count" id="zikirDisplay">0</div>
+        <button class="zikir-btn" onclick="incrementZikir()">ZİKİR ÇEK</button>
+        <br />
+        <button class="reset-btn" onclick="resetZikir()">Sıfırla</button>
+      </div>
+      <div class="ad-banner">Reklam Alanı (AdMob Banner)</div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="nav-item active" onclick="switchTab('times', this)"><span>🕒</span><span>Vakitler</span></button>
+    <button class="nav-item" onclick="switchTab('qibla', this)"><span>🧭</span><span>Kıble</span></button>
+    <button class="nav-item" onclick="switchTab('zikir', this)"><span>📿</span><span>Zikirmatik</span></button>
+  </div>
+
+  <script>
+    let timingsData = {};
+    let qiblaAngle = 148;
+    let zikirCount = parseInt(localStorage.getItem('zikir') || '0');
+    document.getElementById('zikirDisplay').innerText = zikirCount;
+
+    const prayerNamesTR = { Fajr: 'İmsak', Sunrise: 'Güneş', Dhuhr: 'Öğle', Asr: 'İkindi', Maghrib: 'Akşam', Isha: 'Yatsı' };
+
+    function switchTab(tab, el) {
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      el.classList.add('active');
+    }
+
+    async function fetchTimes(city) {
+      try {
+        const res = await fetch(`https://aladhan.com{city}&country=Turkey&method=13`);
+        const json = await res.json();
+        timingsData = json.data.timings;
+        document.getElementById('todayDate').innerText = json.data.date.readable + ' • ' + json.data.date.hijri.day + ' ' + json.data.date.hijri.month.en;
+        renderTimes();
+      } catch (e) {
+        document.getElementById('prayerList').innerHTML = '<div style="text-align:center;color:red;">İnternet bağlantısı kontrol ediliyor...</div>';
+      }
+    }
+
+    function renderTimes() {
+      const list = document.getElementById('prayerList');
+      list.innerHTML = '';
+      const keys = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+      const nextKey = getNextPrayerKey();
+      keys.forEach(k => {
+        const div = document.createElement('div');
+        div.className = 'prayer-row' + (k === nextKey ? ' active' : '');
+        div.innerHTML = `<span class="prayer-name">${prayerNamesTR[k]}</span><span class="prayer-time">${timingsData[k]}</span>`;
+        list.appendChild(div);
+      });
+    }
+
+    function getNextPrayerKey() {
+      const now = new Date();
+      const keys = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+      for (let k of keys) {
+        if (!timingsData[k]) continue;
+        const [h, m] = timingsData[k].split(':').map(Number);
+        const pDate = new Date();
+        pDate.setHours(h, m, 0, 0);
+        if (pDate > now) return k;
+      }
+      return 'Fajr';
+    }
+
+    function updateCountdown() {
+      const nextKey = getNextPrayerKey();
+      if (!timingsData[nextKey]) return;
+Kodu dikkatli kullanın.
+document.getElementById('nextPrayerName').innerText = prayerNamesTR[nextKey] + ' Vaktine Kalan Süre';
+const now = new Date();
+const [h, m] = timingsData[nextKey].split(':').map(Number);
+const target = new Date();
+target.setHours(h, m, 0, 0);
+if (target <= now) target.setDate(target.getDate() + 1);
+const diff = target - now;
+const hrs = String(Math.floor(diff / 3600000)).padStart(2, '0');
+const mins = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+const secs = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+document.getElementById('countdown').innerText = ${hrs}:${mins}:${secs};
+}
+function changeCity() {
+const city = document.getElementById('citySelect').value;
+fetchTimes(city);
+}
+function startCompass() {
+if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+DeviceOrientationEvent.requestPermission().then(state => {
+if (state === 'granted') window.addEventListener('deviceorientation', handleOrientation);
+});
+} else {
+window.addEventListener('deviceorientationabsolute', handleOrientation, true);
+window.addEventListener('deviceorientation', handleOrientation, true);
+alert('Pusula aktif! Telefonunuzu düz tutarak Kabe simgesini üst hizaya getirin.');
+}
+}
+function handleOrientation(e) {
+let compass = e.webkitCompassHeading || Math.abs(e.alpha - 360);
+if (compass) {
+const rotation = qiblaAngle - compass;
+document.getElementById('compassDial').style.transform = rotate(${rotation}deg);
+}
+}
+function incrementZikir() {
+zikirCount++;
+localStorage.setItem('zikir', zikirCount);
+document.getElementById('zikirDisplay').innerText = zikirCount;
+if (navigator.vibrate) navigator.vibrate(40);
+}
+function resetZikir() {
+zikirCount = 0;
+localStorage.setItem('zikir', 0);
+document.getElementById('zikirDisplay').innerText = 0;
+}
+fetchTimes('Kirklareli');
+setInterval(updateCountdown, 1000);
+
+
+
+3. Kodu yapıştırdıktan sonra sağ üstteki yeşil **"Commit changes..."** butonuna dokunun ve açılan pencerede tekrar yeşil **"Commit changes"** butonuna basıp kaydedin.
+
+<FollowUp>
+`index.html` dosyasını kaydedip bitirdiğinizde haber verin; bir sonraki adımda **uygulamanın ikonu ve Google Play paketleme kimliği (`manifest.json`)** dosyasını ekleyip canlıya alacağız.
+</FollowUp>
+
+
+
+
+AI Modu'nun yanıtı hazır
