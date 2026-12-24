@@ -50,6 +50,7 @@ nav{position:fixed;bottom:0;width:100%;background:#0d1310;border-top:1px solid v
 </div>
 <div id="k-box" class="box"><h3>Kıble Pusulası</h3><p id="qst" style="color:var(--mut);font-size:.9rem;margin-top:5px">Telefonu yere düz tutun</p><div class="comp" id="cc"><div class="dial" id="dl"><div style="position:absolute;top:8px;left:50%;transform:translateX(-50%);color:#ef4444;font-weight:700">K</div><div class="ptr" id="pt"><div style="position:absolute;top:-20px;left:-7px">🕋</div></div></div></div><div id="qdeg">Kıble Açısı: 147°</div><button class="btn" id="scb" onclick="initC()">Pusulayı Başlat</button></div>
 <div id="z-box" class="box"><div><button class="z-btn act" onclick="st(33,this)">33</button><button class="z-btn" onclick="st(99,this)">99</button><button class="z-btn" onclick="st(0,this)">∞</button></div><div class="z-circ" onclick="inc()"><div id="zc" style="font-size:3.5rem;font-weight:700;color:var(--green)">0</div><div id="zt" style="font-size:.85rem;color:var(--mut)">Hedef: 33</div></div><button class="z-btn" onclick="rst()" style="color:#ef4444">Sıfırla</button></div>
+<div style="display:flex;gap:8px;margin:16px 16px 0"><button id="alm-btn" onclick="enAlm()" style="flex:1;background:var(--card);color:var(--green);border:1px solid var(--green);padding:12px;border-radius:14px;font-weight:700">🔔 Ezan Bildirimi: KAPALI</button><button onclick="playEzan()" style="background:var(--card);color:var(--txt);border:1px solid var(--brd);padding:12px 16px;border-radius:14px">🔊 Test</button></div>
 <div class="ad">Reklam Alanı (AdMob Banner)</div>
 <nav>
 <button class="nav act" onclick="sw('v',this)">🕒<span>Vakitler</span></button>
@@ -101,9 +102,10 @@ function inc(){cnt++;localStorage.setItem('zc',cnt);document.getElementById('zc'
 function st(n,b){trg=n;document.querySelectorAll('.z-btn').forEach(x=>x.classList.remove('act'));b.classList.add('act');document.getElementById('zt').innerText=n?"Hedef: "+n:"Hedef: Sınırsız"}
 function rst(){cnt=0;localStorage.setItem('zc',0);document.getElementById('zc').innerText=0}
 function rst(){cnt=0;localStorage.setItem('zc',0);document.getElementById('zc').innerText=0}
+let almOn=false,lastTrig="";
+function enAlm(){almOn=!almOn;const b=document.getElementById('alm-btn');if(almOn){if("Notification"in window)Notification.requestPermission();b.innerText="🔔 Ezan Bildirimi: AÇIK";b.style.background="rgba(16,185,129,.15)";playEzan(1)}else{b.innerText="🔔 Ezan Bildirimi: KAPALI";b.style.background="var(--card)"}}
+function playEzan(short){try{const ctx=new(window.AudioContext||window.webkitAudioContext)(),notes=short?[440,554]:[330,440,494,523,494,440,392,440];notes.forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0.2,ctx.currentTime+i*0.45);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+i*0.45+0.4);o.connect(g);g.connect(ctx.destination);o.start(ctx.currentTime+i*0.45);o.stop(ctx.currentTime+i*0.45+0.42)})}catch(e){}}
+setInterval(()=>{if(!almOn||!pt.Fajr)return;const now=new Date(),hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');if(now.getSeconds()===0&&lastTrig!==hm){const nm={Fajr:'İmsak',Dhuhr:'Öğle',Asr:'İkindi',Maghrib:'Akşam',Isha:'Yatsı'};for(let k in nm){if(pt[k].startsWith(hm)){lastTrig=hm;playEzan();if("Notification"in window&&Notification.permission==="granted")new Notification("Namaz Vakti",{body:nm[k]+" vakti girdi!"})}}}},1000);
 </script>
-</body>
-</html>
-
 </body>
 </html>
