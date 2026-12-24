@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Namaz Vakti</title>
-<style>
+<style>.box{display:none;flex-direction:column;align-items:center;text-align:center;padding:20px 16px}.comp{position:relative;width:240px;height:240px;border-radius:50%;border:4px solid var(--brd);background:var(--card);margin:20px 0}.comp.ok{border-color:var(--green)}.dial{width:100%;height:100%;position:relative}.ptr{position:absolute;top:50%;left:50%;width:6px;height:100px;background:var(--green);transform-origin:bottom center}.btn{background:var(--green);color:#000;border:none;padding:10px 22px;border-radius:20px;font-weight:700;margin-top:12px}.z-btn{background:var(--card);color:var(--txt);border:1px solid var(--brd);padding:8px 16px;border-radius:12px;margin:0 4px}.z-btn.act{border-color:var(--green);color:var(--green)}.z-circ{background:var(--card);border:2px solid var(--brd);width:210px;height:210px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:20px 0}
 :root{--bg:#0a0f0d;--card:#141c18;--green:#10b981;--dgreen:#063722;--txt:#f3f4f6;--mut:#9ca3af;--brd:#1f2d26}
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
 body{background:var(--bg);color:var(--txt);padding-bottom:75px}
@@ -47,11 +47,13 @@ nav{position:fixed;bottom:0;width:100%;background:#0d1310;border-top:1px solid v
 <div class="row" id="r-Maghrib"><span>Akşam</span><span id="v-Maghrib">--:--</span></div>
 <div class="row" id="r-Isha"><span>Yatsı</span><span id="v-Isha">--:--</span></div>
 </div>
+<div id="k-box" class="box"><h3>Kıble Pusulası</h3><p id="qst" style="color:var(--mut);font-size:.9rem;margin-top:5px">Telefonu yere düz tutun</p><div class="comp" id="cc"><div class="dial" id="dl"><div style="position:absolute;top:8px;left:50%;transform:translateX(-50%);color:#ef4444;font-weight:700">K</div><div class="ptr" id="pt"><div style="position:absolute;top:-20px;left:-7px">🕋</div></div></div></div><div id="qdeg">Kıble Açısı: 147°</div><button class="btn" id="scb" onclick="initC()">Pusulayı Başlat</button></div>
+<div id="z-box" class="box"><div><button class="z-btn act" onclick="st(33,this)">33</button><button class="z-btn" onclick="st(99,this)">99</button><button class="z-btn" onclick="st(0,this)">∞</button></div><div class="z-circ" onclick="inc()"><div id="zc" style="font-size:3.5rem;font-weight:700;color:var(--green)">0</div><div id="zt" style="font-size:.85rem;color:var(--mut)">Hedef: 33</div></div><button class="z-btn" onclick="rst()" style="color:#ef4444">Sıfırla</button></div>
 <div class="ad">Reklam Alanı (AdMob Banner)</div>
 <nav>
-<button class="nav act">🕒<span>Vakitler</span></button>
-<button class="nav">🧭<span>Kıble</span></button>
-<button class="nav">📿<span>Zikirmatik</span></button>
+<button class="nav act" onclick="sw('v',this)">🕒<span>Vakitler</span></button>
+<button class="nav" onclick="sw('k',this)">🧭<span>Kıble</span></button>
+<button class="nav" onclick="sw('z',this)">📿<span>Zikirmatik</span></button>
 </nav>
 <script>
 let pt={},iv;
@@ -82,6 +84,25 @@ document.getElementById('cd').innerText=`${p(df/36e5)}:${p((df%36e5)/6e4)}:${p((
 },1000);
 }
 load();
+let qa=147,cnt=parseInt(localStorage.getItem('zc'))||0,trg=33;
+document.getElementById('zc').innerText=cnt;
+document.getElementById('pt').style.transform='translate(-50%,-100%) rotate(147deg)';
+function sw(t,b){
+document.querySelectorAll('.nav').forEach(x=>x.classList.remove('act'));b.classList.add('act');
+document.querySelector('.cd-card').style.display=t=='v'?'block':'none';
+document.querySelector('.t-card').style.display=t=='v'?'block':'none';
+document.getElementById('k-box').style.display=t=='k'?'flex':'none';
+document.getElementById('z-box').style.display=t=='z'?'flex':'none';
+}
+function initC(){if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission){DeviceOrientationEvent.requestPermission().then(r=>{if(r=='granted')window.addEventListener('deviceorientation',ho)})}else{window.addEventListener('deviceorientationabsolute',ho,true);window.addEventListener('deviceorientation',ho,true)}document.getElementById('scb').style.display='none'}
+function ho(e){let c=e.webkitCompassHeading||Math.abs(e.alpha-360);if(c!=null){document.getElementById('dl').style.transform=`rotate(${-c}deg)`;const ok=Math.abs(((c-qa+540)%360)-180)<5;document.getElementById('cc').classList.toggle('ok',ok);document.getElementById('qst').innerText=ok?"✅ Kıble Yönü Bulundu!":"Kâbe işaretini yukarı getirin"}}
+function inc(){cnt++;localStorage.setItem('zc',cnt);document.getElementById('zc').innerText=cnt;if(navigator.vibrate)navigator.vibrate(trg>0&&cnt%trg==0?[100,50,100]:25)}
+function st(n,b){trg=n;document.querySelectorAll('.z-btn').forEach(x=>x.classList.remove('act'));b.classList.add('act');document.getElementById('zt').innerText=n?"Hedef: "+n:"Hedef: Sınırsız"}
+function rst(){cnt=0;localStorage.setItem('zc',0);document.getElementById('zc').innerText=0}
+function rst(){cnt=0;localStorage.setItem('zc',0);document.getElementById('zc').innerText=0}
 </script>
+</body>
+</html>
+
 </body>
 </html>
